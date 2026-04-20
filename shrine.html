@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Animal Jewelry</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300&family=Cinzel:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+/* ============================================================
+   CSS VARIABLES & RESET
+============================================================ */
+:root {
+  --bg:        #1a1208;
+  --stone:     #2e2416;
+  --stone2:    #3d3020;
+  --cream:     #f2e8d0;
+  --gold:      #c9a84c;
+  --gold2:     #e8c96a;
+  --dim:       rgba(242,232,208,0.55);
+  --shadow:    rgba(0,0,0,0.6);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: var(--bg);
+  font-family: 'Cormorant Garamond', serif;
+  color: var(--cream);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ============================================================
+   SCREENS — only one visible at a time
+============================================================ */
+.screen { display: none; width:100%; min-height:100vh; }
+.screen.active { display: flex; flex-direction: column; align-items: center; }
+
+/* ============================================================
+   INTRO SCREEN
+============================================================ */
+#screen-intro {
+  justify-content: center;
+  text-align: center;
+  padding: 3rem 2rem;
+  background: radial-gradient(ellipse 70% 60% at 50% 50%, #3d2e0e 0%, var(--bg) 70%);
+}
+.intro-line {
+  width: 1px; height: 70px;
+  background: linear-gradient(to bottom, transparent, var(--gold));
+  margin: 0 auto 2rem;
+  animation: growLine 1.4s ease forwards;
+}
+@keyframes growLine { from{height:0;opacity:0} to{height:70px;opacity:1} }
+.intro-sub {
+  font-size: .72rem; letter-spacing: .35em; text-transform: uppercase;
+  color: var(--gold); opacity: .7; margin-bottom: 1rem;
+  animation: fadeUp .9s .2s ease both;
+}
+.intro-title {
+  font-family: 'Cinzel', serif; font-size: clamp(2.2rem,6vw,4rem);
+  font-weight: 400; letter-spacing: .1em; color: var(--cream);
+  margin-bottom: 1.2rem; animation: fadeUp .9s .4s ease both;
+}
+.intro-title em { font-style: italic; color: var(--gold); font-family: 'Cormorant Garamond',serif; }
+.intro-body {
+  font-size: 1.05rem; font-weight:300; line-height:1.9;
+  max-width:520px; opacity:.72; margin-bottom:.8rem;
+  animation: fadeUp .9s .6s ease both;
+}
+.intro-rule {
+  font-size:.88rem; font-style:italic; color:var(--gold);
+  opacity:.65; margin-bottom:2.5rem;
+  animation: fadeUp .9s .8s ease both;
+}
+.btn {
+  background:none; border:1px solid var(--gold); color:var(--gold);
+  font-family:'Cormorant Garamond',serif; font-size:.85rem;
+  letter-spacing:.28em; text-transform:uppercase; padding:.85rem 3rem;
+  cursor:pointer; transition: background .3s, box-shadow .3s;
+  animation: fadeUp .9s 1s ease both;
+}
+.btn:hover { background:rgba(201,168,76,.12); box-shadow:0 0 28px rgba(201,168,76,.18); }
+@keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+
+/* ============================================================
+   MENU SCREEN
+============================================================ */
+#screen-menu {
+  padding: 3rem 2rem 4rem;
+  background: var(--bg);
+}
+.menu-header {
+  text-align:center; margin-bottom:3rem; width:100%;
+}
+.menu-header h2 {
+  font-family:'Cinzel',serif; font-size:1.6rem; font-weight:400;
+  letter-spacing:.2em; color:var(--gold); margin-bottom:.4rem;
+}
+.menu-header p {
+  font-size:.82rem; letter-spacing:.12em; opacity:.45; text-transform:uppercase;
+}
+/* Back button used across shrine screen */
+.back-btn {
+  position:fixed; top:1.6rem; left:2rem; z-index:900;
+  background:none; border:1px solid rgba(201,168,76,.4); color:var(--gold);
+  font-family:'Cormorant Garamond',serif; font-size:.78rem;
+  letter-spacing:.22em; text-transform:uppercase; padding:.5rem 1.4rem;
+  cursor:pointer; transition:background .3s; display:none;
+}
+.back-btn.visible { display:block; }
+.back-btn:hover { background:rgba(201,168,76,.1); }
+
+/* Grid of shrine cards */
+.shrine-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 1000px;
+}
+.shrine-card {
+  background: var(--stone);
+  border: 1px solid rgba(201,168,76,.2);
+  border-radius: 4px;
+  padding: 1.5rem 1rem 1.2rem;
+  cursor: pointer;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  transition: transform .3s, border-color .3s, box-shadow .3s;
+}
+.shrine-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--gold);
+  box-shadow: 0 8px 32px rgba(201,168,76,.18);
+}
+/* Mini SVG animal preview */
+.card-animal { width:90px; height:90px; margin:0 auto .8rem; display:block; }
+.card-name {
+  font-family:'Cinzel',serif; font-size:.95rem; letter-spacing:.15em;
+  color:var(--gold); margin-bottom:.3rem;
+}
+.card-sub { font-size:.75rem; opacity:.45; letter-spacing:.08em; }
+/* Tiny color dots showing what colors the animal has */
+.card-colors { display:flex; justify-content:center; gap:.35rem; margin-top:.7rem; }
+.card-colors span {
+  width:7px; height:7px; border-radius:50%;
+  display:inline-block;
+}
+
+/* ============================================================
+   SHRINE SCREEN
+============================================================ */
+#screen-shrine {
+  justify-content: flex-start;
+  align-items: center;
+  min-height: 100vh;
+  padding: 5rem 1rem 2rem;
+  position: relative;
+}
+
+/* The main shrine structure */
+.shrine-wrapper {
+  position: relative;
+  width: min(560px, 96vw);
+  margin: 0 auto;
+}
+
+/* Arch frame */
+.shrine-arch {
+  position: relative;
+  width: 100%;
+  background: linear-gradient(160deg, #2e2210 0%, #1e1508 100%);
+  border: 2px solid var(--gold);
+  border-radius: 8px 8px 0 0;
+  padding: 1.5rem 1.5rem 2rem;
+  /* Arch shape via clip-path */
+  clip-path: polygon(
+    0% 100%, 0% 18%, 6% 10%, 14% 5%, 22% 2%, 28% 1%,
+    50% 0%, 72% 1%, 78% 2%, 86% 5%, 94% 10%, 100% 18%,
+    100% 100%
+  );
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Decorative border inside the arch — density driven by data */
+.shrine-border {
+  position: absolute;
+  inset: 6px;
+  border-radius: 6px 6px 0 0;
+  pointer-events: none;
+}
+
+/* Columns on each side */
+.shrine-columns {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Animal SVG in center */
+.shrine-animal {
+  position: relative; z-index:10;
+  width: 220px; height: 220px;
+  margin: 0 auto;
+  filter: drop-shadow(0 0 18px rgba(201,168,76,.25));
+}
+
+/* Placed offerings inside the shrine */
+.offering-placed {
+  position: absolute;
+  pointer-events: none;
+  z-index: 15;
+  animation: offerSettle .5s cubic-bezier(.2,1.6,.4,1) forwards;
+  font-size: 1.6rem;
+  transform-origin: center bottom;
+}
+@keyframes offerSettle {
+  from { transform: scale(0) rotate(-20deg); opacity:0; }
+  to   { transform: scale(1) rotate(0deg);  opacity:1; }
+}
+
+/* Candles at the base */
+.candle-row {
+  display: flex;
+  justify-content: center;
+  gap: 1.2rem;
+  margin-top: 1rem;
+  position: relative; z-index:10;
+}
+.candle { position:relative; text-align:center; }
+.candle-body {
+  width:10px; height:28px; margin:0 auto;
+  border-radius:2px;
+  background: linear-gradient(to bottom, #e8c96a, #c9a84c);
+}
+.candle-flame {
+  width:8px; height:12px; margin:0 auto -2px;
+  background: radial-gradient(ellipse at 50% 80%, #fff5a0, #ffaa00, #c04400 80%);
+  border-radius:50% 50% 40% 40%;
+  animation: flicker 1.8s ease-in-out infinite;
+  filter: blur(.3px);
+}
+@keyframes flicker {
+  0%,100%{transform:scaleX(1) scaleY(1) rotate(-1deg);}
+  25%{transform:scaleX(.85) scaleY(1.1) rotate(1deg);}
+  50%{transform:scaleX(1.1) scaleY(.95) rotate(-2deg);}
+  75%{transform:scaleX(.9) scaleY(1.05) rotate(2deg);}
+}
+
+/* Shrine name + info below arch */
+.shrine-info {
+  background: var(--stone);
+  border: 2px solid var(--gold);
+  border-top: none;
+  border-radius: 0 0 8px 8px;
+  padding: 1rem 1.5rem 1.2rem;
+  text-align: center;
+  width: 100%;
+}
+.shrine-info h2 {
+  font-family:'Cinzel',serif; font-size:1.5rem; letter-spacing:.18em;
+  color:var(--gold); margin-bottom:.3rem;
+}
+.shrine-info p { font-size:.85rem; opacity:.55; font-style:italic; }
+
+/* Completion glow when all offerings placed */
+.shrine-arch.complete {
+  animation: shrinePulse 2s ease-in-out infinite;
+}
+@keyframes shrinePulse {
+  0%,100% { box-shadow:0 0 30px rgba(201,168,76,.15); border-color:var(--gold); }
+  50%      { box-shadow:0 0 80px rgba(201,168,76,.45); border-color:var(--gold2); }
+}
+
+/* ============================================================
+   OFFERING TRAY (bottom of shrine screen)
+============================================================ */
+.offering-section {
+  width: min(560px, 96vw);
+  margin: 1.5rem auto 0;
+}
+.offering-label {
+  font-size:.7rem; letter-spacing:.22em; text-transform:uppercase;
+  opacity:.4; text-align:center; margin-bottom:.9rem;
+}
+.offering-tray {
+  background: var(--stone);
+  border: 1px solid rgba(201,168,76,.25);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .7rem;
+  justify-content: center;
+  min-height: 70px;
+}
+
+/* Individual draggable offering item */
+.offering-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap:.25rem;
+  cursor: grab;
+  user-select: none;
+  transition: transform .15s;
+  position: relative;
+}
+.offering-item:active { cursor: grabbing; }
+.offering-item .icon {
+  font-size: 1.8rem;
+  filter: drop-shadow(0 0 4px rgba(201,168,76,.5));
+  pointer-events: none;
+}
+.offering-item .item-label {
+  font-size:.6rem; letter-spacing:.1em; text-transform:uppercase;
+  opacity:.5; pointer-events:none;
+}
+/* Count badge */
+.offering-item .badge {
+  position:absolute; top:-4px; right:-6px;
+  background: var(--gold); color:#1a1208;
+  font-size:.6rem; font-weight:700;
+  width:15px; height:15px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  pointer-events:none;
+}
+
+/* Empty tray message */
+.tray-empty {
+  font-style:italic; font-size:.9rem; opacity:.3;
+  align-self:center; margin:auto;
+}
+
+/* Progress bar */
+.offering-progress {
+  margin-top:.8rem; font-size:.72rem; letter-spacing:.12em;
+  text-transform:uppercase; opacity:.4; text-align:center;
+}
+.progress-bar {
+  width:100%; height:2px; background:rgba(201,168,76,.15);
+  border-radius:2px; margin-top:.4rem; overflow:hidden;
+}
+.progress-fill {
+  height:100%; background:var(--gold);
+  border-radius:2px; transition:width .5s ease;
+}
+
+/* Dragging ghost */
+#drag-ghost {
+  position:fixed; pointer-events:none; z-index:9999;
+  font-size:2.2rem; transform:translate(-50%,-50%);
+  filter:drop-shadow(0 0 10px var(--gold));
+  display:none;
+}
+
+/* ============================================================
+   COMPLETE MESSAGE
+============================================================ */
+.complete-msg {
+  margin-top:1rem; text-align:center;
+  font-style:italic; font-size:1.05rem;
+  color:var(--gold); opacity:0;
+  transition:opacity .8s ease;
+}
+.complete-msg.show { opacity:1; }
+</style>
+</head>
+<body>
+
+<!-- drag ghost follows mouse -->
+<div id="drag-ghost"></div>
+
+<!-- ══════════════════════════════════
+     INTRO SCREEN
+══════════════════════════════════ -->
+<div id="screen-intro" class="screen active">
+  <div class="intro-line"></div>
+  <div class="intro-sub">MFA Boston · Divine Colors Exhibition</div>
+  <h1 class="intro-title">Animal <em>Jewelry</em></h1>
+  <p class="intro-body">
+    In ancient South Asian art, sacred animals were decorated with elaborate
+    jewelry. They wore necklaces, headpieces, blankets, leg rings, and arm bracelets
+    crafted in gold, blue, red, pink, and green. This data was collected
+    at the MFA's Divine Colors exhibition.
+  </p>
+  <p class="intro-rule">
+    Visit each shrine. Offer jewelry the animal wore.
+  </p>
+  <button class="btn" onclick="showMenu()">Enter</button>
+</div>
+
+<!-- ══════════════════════════════════
+     MENU SCREEN
+══════════════════════════════════ -->
+<div id="screen-menu" class="screen">
+  <div class="menu-header">
+    <h2>Choose a Shrine</h2>
+    <p>Six animals · Six shrines</p>
+  </div>
+  <div class="shrine-grid" id="shrine-grid"></div>
+</div>
+
+<!-- ══════════════════════════════════
+     SHRINE SCREEN
+══════════════════════════════════ -->
+<div id="screen-shrine" class="screen">
+  <button class="back-btn" id="back-btn" onclick="showMenu()">← All Shrines</button>
+
+  <div class="shrine-wrapper">
+    <!-- The arch + animal -->
+    <div class="shrine-arch" id="shrine-arch">
+      <!-- Decorative border SVG injected by JS -->
+      <svg class="shrine-border" id="shrine-border-svg"></svg>
+      <!-- Columns -->
+      <div class="shrine-columns" id="shrine-columns"></div>
+      <!-- Animal SVG -->
+      <div class="shrine-animal" id="shrine-animal-svg"></div>
+      <!-- Placed offerings land here -->
+      <div id="offerings-placed"></div>
+      <!-- Candles -->
+      <div class="candle-row" id="candle-row"></div>
+    </div>
+    <!-- Info bar -->
+    <div class="shrine-info">
+      <h2 id="shrine-name">—</h2>
+      <p id="shrine-sub">—</p>
+    </div>
+  </div>
+
+  <!-- Offering tray -->
+  <div class="offering-section">
+    <div class="offering-label">Drag offerings to the shrine</div>
+    <div class="offering-tray" id="offering-tray">
+      <div class="tray-empty" id="tray-empty">All offerings placed ✦</div>
+    </div>
+    <div class="offering-progress" id="offering-progress">
+      <span id="progress-text">0 / 0 offerings placed</span>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+    <div class="complete-msg" id="complete-msg">
+      ✦ The shrine is complete. The animal is adorned. ✦
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA — collected at MFA Divine Colors exhibition
+// ============================================================
+const COLORS = {
+  gold:  '#c9a84c',
+  blue:  '#4a7fb5',
+  red:   '#c04444',
+  pink:  '#cc7aaa',
+  green: '#4a9566'
+};
+
+// Jewelry type → emoji icon + display name
+const JEWELRY_META = {
+  necklace:     { icon:'📿', label:'Necklace',      emoji:'📿' },
+  headpiece:    { icon:'👑', label:'Headpiece',     emoji:'👑' },
+  blanket:      { icon:'🪬', label:'Blanket',       emoji:'🪬' },
+  legRings:     { icon:'⭕', label:'Leg Ring',      emoji:'⭕' },
+  armBracelets: { icon:'💠', label:'Arm Bracelet',  emoji:'💠' },
+};
+
+const animals = [
+  {
+    id:'mouse', name:'Mouse', count:1,
+    necklace:1, headpiece:0, blanket:0, legRings:0, armBracelets:0,
+    gold:2, blue:0, red:0, pink:0, green:0,
+    note:'1 observed · necklace only · adorned in gold',
+    domColor:'gold',
+  },
+  {
+    id:'cow', name:'Cow', count:14,
+    necklace:11, headpiece:4, blanket:4, legRings:0, armBracelets:0,
+    gold:18, blue:3, red:4, pink:1, green:1,
+    note:'14 observed · most adorned animal',
+    domColor:'gold',
+  },
+  {
+    id:'elephant', name:'Elephant', count:5,
+    necklace:2, headpiece:4, blanket:2, legRings:3, armBracelets:2,
+    gold:10, blue:4, red:3, pink:0, green:1,
+    note:'5 observed · all 5 jewelry types · most colorful',
+    domColor:'gold',
+  },
+  {
+    id:'bull', name:'Bull', count:2,
+    necklace:1, headpiece:0, blanket:1, legRings:2, armBracelets:0,
+    gold:3, blue:0, red:1, pink:0, green:0,
+    note:'2 observed · leg rings dominant',
+    domColor:'gold',
+  },
+  {
+    id:'lion', name:'Lion', count:6,
+    necklace:0, headpiece:5, blanket:2, legRings:0, armBracelets:0,
+    gold:8, blue:1, red:2, pink:0, green:0,
+    note:'6 observed · headpieces only · no necklaces',
+    domColor:'gold',
+  },
+  {
+    id:'horse', name:'Horse', count:1,
+    necklace:1, headpiece:0, blanket:1, legRings:0, armBracelets:0,
+    gold:2, blue:1, red:0, pink:0, green:0,
+    note:'1 observed · minimal adornment',
+    domColor:'gold',
+  },
+];
+
+// Track how many offerings placed per animal (persists across visits)
+const offeringsPlaced = {};
+animals.forEach(a => { offeringsPlaced[a.id] = {}; });
+
+// ============================================================
+// SVG ANIMALS — stylized but recognizable
+// Each returns an SVG string drawn in warm earthy tones
+// ============================================================
+function animalSVG(id, domHex) {
+  const c = domHex;    // main color
+  const c2 = '#8B6914'; // darker
+  const skin = '#d4a96a';
+  const dark = '#6b4c1a';
+
+  const svgs = {
+
+    mouse: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <!-- Body -->
+      <ellipse cx="100" cy="130" rx="45" ry="38" fill="${skin}"/>
+      <!-- Head -->
+      <circle cx="100" cy="88" r="30" fill="${skin}"/>
+      <!-- Ears -->
+      <ellipse cx="76" cy="66" rx="14" ry="18" fill="${skin}" stroke="${dark}" stroke-width="1.5"/>
+      <ellipse cx="124" cy="66" rx="14" ry="18" fill="${skin}" stroke="${dark}" stroke-width="1.5"/>
+      <ellipse cx="76" cy="66" rx="8" ry="11" fill="#e8a0a0"/>
+      <ellipse cx="124" cy="66" rx="8" ry="11" fill="#e8a0a0"/>
+      <!-- Eyes -->
+      <circle cx="91" cy="86" r="4" fill="${dark}"/>
+      <circle cx="109" cy="86" r="4" fill="${dark}"/>
+      <circle cx="92" cy="85" r="1.5" fill="white"/>
+      <circle cx="110" cy="85" r="1.5" fill="white"/>
+      <!-- Nose -->
+      <ellipse cx="100" cy="95" rx="4" ry="3" fill="#e8a0a0"/>
+      <!-- Whiskers -->
+      <line x1="76" y1="94" x2="96" y2="96" stroke="${dark}" stroke-width="1" opacity=".5"/>
+      <line x1="76" y1="98" x2="96" y2="98" stroke="${dark}" stroke-width="1" opacity=".5"/>
+      <line x1="124" y1="94" x2="104" y2="96" stroke="${dark}" stroke-width="1" opacity=".5"/>
+      <line x1="124" y1="98" x2="104" y2="98" stroke="${dark}" stroke-width="1" opacity=".5"/>
+      <!-- Legs -->
+      <ellipse cx="80" cy="163" rx="10" ry="7" fill="${skin}"/>
+      <ellipse cx="120" cy="163" rx="10" ry="7" fill="${skin}"/>
+      <!-- Tail -->
+      <path d="M145 140 Q170 130 165 155 Q162 165 155 160" fill="none" stroke="${skin}" stroke-width="4" stroke-linecap="round"/>
+      <!-- Necklace area highlight -->
+      <path d="M78 108 Q100 118 122 108" fill="none" stroke="${c}" stroke-width="2" opacity=".4"/>
+    </svg>`,
+
+    cow: `<svg viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg">
+      <!-- Body -->
+      <ellipse cx="110" cy="138" rx="68" ry="45" fill="white" stroke="${dark}" stroke-width="1.5"/>
+      <!-- Spots -->
+      <ellipse cx="95" cy="130" rx="18" ry="14" fill="#d4c4a0" opacity=".7"/>
+      <ellipse cx="130" cy="148" rx="14" ry="10" fill="#d4c4a0" opacity=".7"/>
+      <!-- Legs -->
+      <rect x="75" y="175" width="14" height="22" rx="4" fill="${skin}"/>
+      <rect x="97" y="178" width="14" height="20" rx="4" fill="${skin}"/>
+      <rect x="118" y="178" width="14" height="20" rx="4" fill="${skin}"/>
+      <rect x="140" y="175" width="14" height="22" rx="4" fill="${skin}"/>
+      <!-- Neck -->
+      <path d="M86 108 Q90 93 100 90 L120 90 Q130 93 134 108" fill="${skin}" stroke="${dark}" stroke-width="1"/>
+      <!-- Head -->
+      <ellipse cx="110" cy="80" rx="32" ry="26" fill="${skin}" stroke="${dark}" stroke-width="1.5"/>
+      <!-- Snout -->
+      <ellipse cx="110" cy="92" rx="18" ry="12" fill="#e8c4a0"/>
+      <!-- Nostrils -->
+      <circle cx="104" cy="92" r="3" fill="${dark}" opacity=".5"/>
+      <circle cx="116" cy="92" r="3" fill="${dark}" opacity=".5"/>
+      <!-- Eyes -->
+      <ellipse cx="95" cy="74" rx="6" ry="5" fill="${dark}"/>
+      <ellipse cx="125" cy="74" rx="6" ry="5" fill="${dark}"/>
+      <circle cx="96" cy="73" r="2" fill="white"/>
+      <circle cx="126" cy="73" r="2" fill="white"/>
+      <!-- Horns -->
+      <path d="M90 60 Q80 40 70 38" fill="none" stroke="${c2}" stroke-width="5" stroke-linecap="round"/>
+      <path d="M130 60 Q140 40 150 38" fill="none" stroke="${c2}" stroke-width="5" stroke-linecap="round"/>
+      <!-- Ears -->
+      <ellipse cx="80" cy="72" rx="10" ry="15" fill="${skin}" stroke="${dark}" stroke-width="1" transform="rotate(-15 80 72)"/>
+      <ellipse cx="140" cy="72" rx="10" ry="15" fill="${skin}" stroke="${dark}" stroke-width="1" transform="rotate(15 140 72)"/>
+      <!-- Udder -->
+      <ellipse cx="110" cy="178" rx="22" ry="10" fill="#f0c0a0"/>
+      <!-- Tail -->
+      <path d="M178 140 Q195 130 190 155" fill="none" stroke="${skin}" stroke-width="5" stroke-linecap="round"/>
+      <!-- Decoration line for necklace -->
+      <path d="M86 108 Q110 116 134 108" fill="none" stroke="${c}" stroke-width="1.5" opacity=".35" stroke-dasharray="3,2"/>
+    </svg>`,
+
+    elephant: `<svg viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg">
+      <!-- Body -->
+      <ellipse cx="110" cy="138" rx="72" ry="52" fill="#8a9aaa"/>
+      <!-- Wrinkles -->
+      <path d="M60 120 Q90 128 120 120" fill="none" stroke="#6a7a8a" stroke-width="1" opacity=".5"/>
+      <path d="M90 155 Q110 160 130 155" fill="none" stroke="#6a7a8a" stroke-width="1" opacity=".5"/>
+      <!-- Legs -->
+      <rect x="62"  y="178" width="22" height="20" rx="8" fill="#8a9aaa"/>
+      <rect x="90"  y="182" width="20" height="16" rx="7" fill="#8a9aaa"/>
+      <rect x="116" y="182" width="20" height="16" rx="7" fill="#8a9aaa"/>
+      <rect x="144" y="178" width="22" height="20" rx="8" fill="#8a9aaa"/>
+      <!-- Neck -->
+      <path d="M80 105 Q84 88 100 85 L128 85 Q136 88 140 105" fill="#8a9aaa"/>
+      <!-- Head -->
+      <ellipse cx="110" cy="76" rx="36" ry="30" fill="#8a9aaa"/>
+      <!-- Ears — large flat -->
+      <ellipse cx="74" cy="78" rx="22" ry="30" fill="#9aacbc" opacity=".9"/>
+      <ellipse cx="74" cy="78" rx="14" ry="22" fill="#7a9aaa" opacity=".6"/>
+      <ellipse cx="146" cy="78" rx="22" ry="30" fill="#9aacbc" opacity=".9"/>
+      <ellipse cx="146" cy="78" rx="14" ry="22" fill="#7a9aaa" opacity=".6"/>
+      <!-- Trunk -->
+      <path d="M92 94 Q84 108 86 124 Q88 136 96 138" fill="none" stroke="#8a9aaa" stroke-width="16" stroke-linecap="round"/>
+      <path d="M92 94 Q84 108 86 124 Q88 136 96 138" fill="none" stroke="#7a8a9a" stroke-width="14" stroke-linecap="round"/>
+      <!-- Eyes -->
+      <circle cx="94" cy="70" r="5" fill="#2a2010"/>
+      <circle cx="126" cy="70" r="5" fill="#2a2010"/>
+      <circle cx="95" cy="69" r="2" fill="white"/>
+      <circle cx="127" cy="69" r="2" fill="white"/>
+      <!-- Tusk -->
+      <path d="M100 90 Q88 96 80 108" fill="none" stroke="#f0e8c8" stroke-width="5" stroke-linecap="round"/>
+      <path d="M120 90 Q132 96 140 108" fill="none" stroke="#f0e8c8" stroke-width="5" stroke-linecap="round"/>
+      <!-- Decoration marks -->
+      <circle cx="110" cy="60" r="6" fill="${c}" opacity=".5"/>
+      <path d="M80 108 Q110 118 140 108" fill="none" stroke="${c}" stroke-width="1.5" opacity=".35" stroke-dasharray="3,2"/>
+      <!-- Tail -->
+      <path d="M182 130 Q198 124 194 144" fill="none" stroke="#8a9aaa" stroke-width="5" stroke-linecap="round"/>
+    </svg>`,
+
+    bull: `<svg viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg">
+      <!-- Body — muscular, low-slung -->
+      <ellipse cx="110" cy="140" rx="74" ry="46" fill="#b07840"/>
+      <!-- Legs thick -->
+      <rect x="60"  y="178" width="20" height="20" rx="5" fill="#904c20"/>
+      <rect x="88"  y="182" width="20" height="16" rx="5" fill="#904c20"/>
+      <rect x="118" y="182" width="20" height="16" rx="5" fill="#904c20"/>
+      <rect x="148" y="178" width="20" height="20" rx="5" fill="#904c20"/>
+      <!-- Neck — thick -->
+      <path d="M80 108 Q84 90 104 86 L124 86 Q136 90 140 108" fill="#b07840"/>
+      <!-- Head -->
+      <ellipse cx="110" cy="78" rx="34" ry="28" fill="#b07840"/>
+      <!-- Snout -->
+      <ellipse cx="110" cy="92" rx="20" ry="13" fill="#c89060"/>
+      <circle cx="104" cy="91" r="4" fill="#6a3010" opacity=".6"/>
+      <circle cx="116" cy="91" r="4" fill="#6a3010" opacity=".6"/>
+      <!-- Eyes deep-set -->
+      <ellipse cx="92" cy="72" rx="7" ry="6" fill="#1a1008"/>
+      <ellipse cx="128" cy="72" rx="7" ry="6" fill="#1a1008"/>
+      <circle cx="93" cy="71" r="2" fill="white"/>
+      <circle cx="129" cy="71" r="2" fill="white"/>
+      <!-- Horns — wide dramatic -->
+      <path d="M86 60 Q60 36 44 42" fill="none" stroke="${c2}" stroke-width="7" stroke-linecap="round"/>
+      <path d="M134 60 Q160 36 176 42" fill="none" stroke="${c2}" stroke-width="7" stroke-linecap="round"/>
+      <!-- Ears -->
+      <ellipse cx="78" cy="76" rx="11" ry="16" fill="#b07840" stroke="#904c20" stroke-width="1" transform="rotate(-20 78 76)"/>
+      <ellipse cx="142" cy="76" rx="11" ry="16" fill="#b07840" stroke="#904c20" stroke-width="1" transform="rotate(20 142 76)"/>
+      <!-- Hump -->
+      <ellipse cx="96" cy="110" rx="22" ry="12" fill="#c08040" opacity=".6"/>
+      <!-- Tail -->
+      <path d="M184 132 Q200 122 196 148 Q194 158 188 154" fill="none" stroke="#904c20" stroke-width="5" stroke-linecap="round"/>
+      <!-- Forehead mark -->
+      <path d="M102 60 Q110 54 118 60" fill="none" stroke="${c}" stroke-width="2.5" opacity=".5"/>
+    </svg>`,
+
+    lion: `<svg viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg">
+      <!-- Body -->
+      <ellipse cx="114" cy="142" rx="68" ry="44" fill="#c8a040"/>
+      <!-- Legs -->
+      <rect x="66"  y="178" width="18" height="20" rx="6" fill="#a07828"/>
+      <rect x="92"  y="182" width="18" height="16" rx="6" fill="#a07828"/>
+      <rect x="118" y="182" width="18" height="16" rx="6" fill="#a07828"/>
+      <rect x="144" y="178" width="18" height="20" rx="6" fill="#a07828"/>
+      <!-- Mane — layered circles -->
+      <circle cx="108" cy="84" r="50" fill="#7a4e10" opacity=".85"/>
+      <circle cx="108" cy="84" r="44" fill="#9a6820" opacity=".8"/>
+      <circle cx="108" cy="84" r="38" fill="#b88030"/>
+      <!-- Head on top of mane -->
+      <circle cx="108" cy="82" r="30" fill="#d4a840"/>
+      <!-- Snout -->
+      <ellipse cx="108" cy="94" rx="16" ry="11" fill="#e8c468"/>
+      <circle cx="102" cy="92" r="3.5" fill="#6a3a10" opacity=".6"/>
+      <circle cx="114" cy="92" r="3.5" fill="#6a3a10" opacity=".6"/>
+      <!-- Eyes — intense -->
+      <ellipse cx="96" cy="76" rx="7" ry="6" fill="#3a2808"/>
+      <ellipse cx="120" cy="76" rx="7" ry="6" fill="#3a2808"/>
+      <circle cx="97" cy="75" r="2.5" fill="#c8a040" opacity=".7"/>
+      <circle cx="121" cy="75" r="2.5" fill="#c8a040" opacity=".7"/>
+      <circle cx="97.5" cy="74.5" r="1" fill="white"/>
+      <circle cx="121.5" cy="74.5" r="1" fill="white"/>
+      <!-- Ears small above mane -->
+      <path d="M82 58 Q74 44 80 40 Q88 38 90 54" fill="#c8a040"/>
+      <path d="M134 58 Q142 44 136 40 Q128 38 126 54" fill="#c8a040"/>
+      <!-- Nose -->
+      <path d="M104 88 Q108 84 112 88" fill="#8a4020"/>
+      <!-- Whisker dots -->
+      <circle cx="88" cy="90" r="2" fill="${dark}" opacity=".4"/>
+      <circle cx="82" cy="94" r="2" fill="${dark}" opacity=".4"/>
+      <circle cx="128" cy="90" r="2" fill="${dark}" opacity=".4"/>
+      <circle cx="134" cy="94" r="2" fill="${dark}" opacity=".4"/>
+      <!-- Tail with tuft -->
+      <path d="M182 128 Q200 118 196 148 Q194 158 185 156" fill="none" stroke="#c8a040" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="183" cy="157" r="9" fill="#7a4e10"/>
+      <!-- Crown-like mark on forehead -->
+      <path d="M96 66 Q108 58 120 66" fill="none" stroke="${c}" stroke-width="2" opacity=".5"/>
+    </svg>`,
+
+    horse: `<svg viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg">
+      <!-- Body -->
+      <ellipse cx="112" cy="136" rx="72" ry="44" fill="#7a5030"/>
+      <!-- Legs slender -->
+      <rect x="66"  y="174" width="14" height="24" rx="5" fill="#5a3818"/>
+      <rect x="88"  y="178" width="13" height="20" rx="5" fill="#5a3818"/>
+      <rect x="122" y="178" width="13" height="20" rx="5" fill="#5a3818"/>
+      <rect x="144" y="174" width="14" height="24" rx="5" fill="#5a3818"/>
+      <!-- Neck long, elegant -->
+      <path d="M84 112 Q78 88 88 74 L118 72 Q128 86 124 112" fill="#8a6040"/>
+      <!-- Far ear (left, behind head) -->
+      <path d="M88 48 Q82 34 90 30 Q98 32 96 46" fill="#6a4020" stroke="#5a3818" stroke-width="1"/>
+      <!-- Head -->
+      <ellipse cx="106" cy="66" rx="22" ry="30" fill="#8a6040"/>
+      <!-- Snout -->
+      <ellipse cx="106" cy="82" rx="13" ry="14" fill="#a07850"/>
+      <!-- Nostrils -->
+      <ellipse cx="101" cy="88" rx="3" ry="2.2" fill="#4a2808" opacity=".6"/>
+      <ellipse cx="111" cy="88" rx="3" ry="2.2" fill="#4a2808" opacity=".6"/>
+      <!-- Near ear (right, in front of head) -->
+      <path d="M120 48 Q126 34 118 30 Q110 32 112 46" fill="#8a6040" stroke="#5a3818" stroke-width="1"/>
+      <!-- Eyes — both sides -->
+      <ellipse cx="116" cy="60" rx="6" ry="5" fill="#1a1008"/>
+      <circle cx="117" cy="59" r="2" fill="white"/>
+      <ellipse cx="96" cy="60" rx="6" ry="5" fill="#1a1008"/>
+      <circle cx="97" cy="59" r="2" fill="white"/>
+      <!-- Forehead blaze -->
+      <path d="M106 42 Q104 56 105 70" fill="none" stroke="#f0e8c0" stroke-width="4" stroke-linecap="round" opacity=".6"/>
+      <!-- Tail long flowing -->
+      <path d="M184 118 Q204 108 206 136 Q208 158 196 168 Q188 175 182 165" fill="none" stroke="#3a2010" stroke-width="8" stroke-linecap="round"/>
+      <path d="M184 118 Q202 112 203 138 Q204 158 194 167" fill="none" stroke="#5a3818" stroke-width="5" stroke-linecap="round"/>
+      <!-- Decoration -->
+      <path d="M84 112 Q104 120 124 112" fill="none" stroke="${c}" stroke-width="1.5" opacity=".35" stroke-dasharray="3,2"/>
+    </svg>`,
+  };
+
+  return svgs[id] || svgs.mouse;
+}
+
+// ============================================================
+// BUILD MENU CARDS
+// ============================================================
+function buildMenu() {
+  const grid = document.getElementById('shrine-grid');
+  grid.innerHTML = '';
+
+  animals.forEach(animal => {
+    const totalJewelry = ['necklace','headpiece','blanket','legRings','armBracelets']
+      .reduce((s,jt) => s + animal[jt], 0);
+    const placed = Object.values(offeringsPlaced[animal.id]).reduce((s,v) => s+v, 0);
+    const complete = placed >= totalJewelry && totalJewelry > 0;
+
+    const card = document.createElement('div');
+    card.className = 'shrine-card';
+    card.innerHTML = `
+      <svg class="card-animal" viewBox="0 0 220 200">${animalSVG(animal.id, COLORS[animal.domColor]).replace(/<svg[^>]*>/,'').replace('</svg>','')}</svg>
+      <div class="card-name">${animal.name}${complete ? ' ✦' : ''}</div>
+      <div class="card-sub">${animal.count} observed · ${totalJewelry} offerings</div>
+      <div class="card-colors">
+        ${Object.entries(COLORS).filter(([c]) => animal[c] > 0)
+          .map(([,hex]) => `<span style="background:${hex}"></span>`).join('')}
+      </div>
+    `;
+    card.addEventListener('click', () => openShrine(animal));
+    grid.appendChild(card);
+  });
+}
+
+// ============================================================
+// OPEN A SHRINE
+// ============================================================
+let currentAnimal = null;
+let dragItem = null;
+let dragType = null;
+
+function openShrine(animal) {
+  currentAnimal = animal;
+
+  // Switch screens
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-shrine').classList.add('active');
+  document.getElementById('back-btn').classList.add('visible');
+
+  // Set name + sub
+  document.getElementById('shrine-name').textContent = animal.name;
+  document.getElementById('shrine-sub').textContent = animal.note;
+
+  // Reset complete state
+  document.getElementById('shrine-arch').classList.remove('complete');
+  document.getElementById('complete-msg').classList.remove('show');
+
+  // Draw animal
+  document.getElementById('shrine-animal-svg').innerHTML = animalSVG(animal.id, COLORS[animal.domColor]);
+
+  // Draw decorative border based on total jewelry
+  drawShrineDecor(animal);
+
+  // Build candles (count = number of animals observed, capped 3–7)
+  buildCandles(Math.min(7, Math.max(3, animal.count)));
+
+  // Clear placed offerings display
+  document.getElementById('offerings-placed').innerHTML = '';
+
+  // Restore previously placed offerings (if revisiting)
+  const placed = offeringsPlaced[animal.id];
+  Object.entries(placed).forEach(([jt, count]) => {
+    for (let i = 0; i < count; i++) renderPlacedOffering(jt, animal, i);
+  });
+
+  // Build offering tray
+  buildTray(animal);
+  updateProgress(animal);
+}
+
+// ============================================================
+// DECORATIVE SHRINE BORDER — density = jewelry richness
+// ============================================================
+function drawShrineDecor(animal) {
+  const svg = document.getElementById('shrine-border-svg');
+  const total = ['necklace','headpiece','blanket','legRings','armBracelets']
+    .reduce((s,jt) => s + animal[jt], 0);
+
+  // Get all colors this animal has
+  const animalColors = Object.entries(COLORS)
+    .filter(([c]) => animal[c] > 0)
+    .map(([,hex]) => hex);
+  const col = i => animalColors[i % animalColors.length] || COLORS.gold;
+
+  const W = 560, H = 420;
+  let markup = '';
+
+  // Corner rosettes
+  const corners = [[16,16],[W-16,16],[16,H-16],[W-16,H-16]];
+  corners.forEach(([x,y]) => {
+    markup += `<circle cx="${x}" cy="${y}" r="8" fill="none" stroke="${col(0)}" stroke-width="1.5" opacity=".6"/>`;
+    markup += `<circle cx="${x}" cy="${y}" r="4" fill="${col(0)}" opacity=".4"/>`;
+  });
+
+  // Top border ornaments — number = total jewelry
+  const topCount = Math.min(total, 16);
+  for (let i = 0; i < topCount; i++) {
+    const x = 30 + (i / (topCount - 1 || 1)) * (W - 60);
+    markup += `<polygon points="${x},8 ${x-5},20 ${x+5},20" fill="${col(i)}" opacity=".55"/>`;
+  }
+
+  // Side diamonds
+  const sideCount = Math.floor(total / 2);
+  for (let i = 0; i < sideCount; i++) {
+    const y = 40 + i * (H - 60) / (sideCount || 1);
+    // Left
+    markup += `<polygon points="10,${y} 18,${y-6} 26,${y} 18,${y+6}" fill="${col(i)}" opacity=".4"/>`;
+    // Right
+    markup += `<polygon points="${W-10},${y} ${W-18},${y-6} ${W-26},${y} ${W-18},${y+6}" fill="${col(i)}" opacity=".4"/>`;
+  }
+
+  // Inner frame lines
+  markup += `<rect x="12" y="12" width="${W-24}" height="${H-24}" fill="none" stroke="${col(0)}" stroke-width=".8" opacity=".25"/>`;
+
+  // Flower motifs at top center
+  const cx = W/2;
+  for (let p = 0; p < 8; p++) {
+    const ang = (p/8)*Math.PI*2;
+    const px = cx + Math.cos(ang)*10;
+    const py = 22 + Math.sin(ang)*10;
+    markup += `<circle cx="${px}" cy="${py}" r="3" fill="${col(p)}" opacity=".45"/>`;
+  }
+  markup += `<circle cx="${cx}" cy="22" r="4" fill="${col(0)}" opacity=".6"/>`;
+
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = markup;
+}
+
+// ============================================================
+// CANDLES
+// ============================================================
+function buildCandles(n) {
+  const row = document.getElementById('candle-row');
+  row.innerHTML = '';
+  for (let i = 0; i < n; i++) {
+    const div = document.createElement('div');
+    div.className = 'candle';
+    div.innerHTML = `
+      <div class="candle-flame" style="animation-delay:${i*0.3}s"></div>
+      <div class="candle-body"></div>
+    `;
+    row.appendChild(div);
+  }
+}
+
+// ============================================================
+// BUILD OFFERING TRAY
+// Each jewelry type this animal has → a draggable item
+// Count = how many of that type, minus already placed
+// ============================================================
+function buildTray(animal) {
+  const tray = document.getElementById('offering-tray');
+  tray.innerHTML = '';
+
+  const placed = offeringsPlaced[animal.id];
+  let hasItems = false;
+
+  Object.entries(JEWELRY_META).forEach(([jt, meta]) => {
+    const total  = animal[jt];
+    const used   = placed[jt] || 0;
+    const remaining = total - used;
+    if (remaining <= 0) return;
+
+    hasItems = true;
+    const item = document.createElement('div');
+    item.className = 'offering-item';
+    item.dataset.type = jt;
+    item.innerHTML = `
+      <div class="icon">${meta.icon}</div>
+      <div class="item-label">${meta.label}</div>
+      ${remaining > 1 ? `<div class="badge">${remaining}</div>` : ''}
+    `;
+
+    // Drag start
+    item.addEventListener('mousedown', startDrag);
+    item.addEventListener('touchstart', startDragTouch, { passive: false });
+
+    tray.appendChild(item);
+  });
+
+  if (!hasItems) {
+    tray.innerHTML = '<div class="tray-empty">All offerings placed ✦</div>';
+  }
+}
+
+// ============================================================
+// DRAG LOGIC
+// ============================================================
+const ghost = document.getElementById('drag-ghost');
+
+function startDrag(e) {
+  e.preventDefault();
+  const item = e.currentTarget;
+  dragType = item.dataset.type;
+  ghost.textContent = JEWELRY_META[dragType].icon;
+  ghost.style.display = 'block';
+  ghost.style.left = e.clientX + 'px';
+  ghost.style.top  = e.clientY + 'px';
+
+  document.addEventListener('mousemove', onDrag);
+  document.addEventListener('mouseup', endDrag);
+}
+
+function onDrag(e) {
+  ghost.style.left = e.clientX + 'px';
+  ghost.style.top  = e.clientY + 'px';
+}
+
+function endDrag(e) {
+  ghost.style.display = 'none';
+  document.removeEventListener('mousemove', onDrag);
+  document.removeEventListener('mouseup', endDrag);
+
+  // Check if dropped inside shrine arch
+  const arch = document.getElementById('shrine-arch');
+  const rect = arch.getBoundingClientRect();
+  if (
+    e.clientX >= rect.left && e.clientX <= rect.right &&
+    e.clientY >= rect.top  && e.clientY <= rect.bottom
+  ) {
+    placeOffering(dragType, e.clientX - rect.left, e.clientY - rect.top);
+  }
+  dragType = null;
+}
+
+// Touch support
+function startDragTouch(e) {
+  e.preventDefault();
+  const item = e.currentTarget;
+  dragType = item.dataset.type;
+  ghost.textContent = JEWELRY_META[dragType].icon;
+  ghost.style.display = 'block';
+
+  document.addEventListener('touchmove', onDragTouch, { passive: false });
+  document.addEventListener('touchend', endDragTouch);
+}
+function onDragTouch(e) {
+  e.preventDefault();
+  const t = e.touches[0];
+  ghost.style.left = t.clientX + 'px';
+  ghost.style.top  = t.clientY + 'px';
+}
+function endDragTouch(e) {
+  ghost.style.display = 'none';
+  document.removeEventListener('touchmove', onDragTouch);
+  document.removeEventListener('touchend', endDragTouch);
+
+  const t = e.changedTouches[0];
+  const arch = document.getElementById('shrine-arch');
+  const rect = arch.getBoundingClientRect();
+  if (
+    t.clientX >= rect.left && t.clientX <= rect.right &&
+    t.clientY >= rect.top  && t.clientY <= rect.bottom
+  ) {
+    placeOffering(dragType, t.clientX - rect.left, t.clientY - rect.top);
+  }
+  dragType = null;
+}
+
+// ============================================================
+// PLACE OFFERING into the shrine
+// ============================================================
+function placeOffering(jt, x, y) {
+  const animal = currentAnimal;
+  if (!animal) return;
+
+  // Record it
+  if (!offeringsPlaced[animal.id][jt]) offeringsPlaced[animal.id][jt] = 0;
+  offeringsPlaced[animal.id][jt]++;
+
+  // Count for positioning
+  const count = offeringsPlaced[animal.id][jt] - 1;
+  renderPlacedOffering(jt, animal, count);
+
+  // Rebuild tray
+  buildTray(animal);
+  updateProgress(animal);
+}
+
+// Render a placed offering inside the shrine at a smart position
+function renderPlacedOffering(jt, animal, index) {
+  const container = document.getElementById('offerings-placed');
+
+  // Position offerings smartly around the animal
+  // Different types land in different zones
+  const positions = {
+    necklace:     { baseX: 50, baseY: 58, spreadX: 6,  spreadY: 3  },
+    headpiece:    { baseX: 50, baseY: 18, spreadX: 8,  spreadY: 3  },
+    blanket:      { baseX: 50, baseY: 72, spreadX: 12, spreadY: 4  },
+    legRings:     { baseX: 30, baseY: 82, spreadX: 5,  spreadY: 3  },
+    armBracelets: { baseX: 70, baseY: 65, spreadX: 5,  spreadY: 3  },
+  };
+
+  const pos = positions[jt];
+  const offsetX = (index % 4) * pos.spreadX - pos.spreadX;
+  const offsetY = Math.floor(index / 4) * pos.spreadY;
+
+  const el = document.createElement('div');
+  el.className = 'offering-placed';
+  el.textContent = JEWELRY_META[jt].icon;
+  el.style.left = `${pos.baseX + offsetX}%`;
+  el.style.top  = `${pos.baseY + offsetY}%`;
+  el.style.transform = 'translate(-50%, -50%)';
+
+  container.appendChild(el);
+}
+
+// ============================================================
+// PROGRESS BAR + COMPLETION
+// ============================================================
+function updateProgress(animal) {
+  const total  = ['necklace','headpiece','blanket','legRings','armBracelets']
+    .reduce((s, jt) => s + animal[jt], 0);
+  const placed = Object.values(offeringsPlaced[animal.id]).reduce((s, v) => s + v, 0);
+  const pct = total > 0 ? Math.round((placed / total) * 100) : 0;
+
+  document.getElementById('progress-text').textContent = `${placed} / ${total} offerings placed`;
+  document.getElementById('progress-fill').style.width = pct + '%';
+
+  if (placed >= total && total > 0) {
+    // Shrine complete!
+    document.getElementById('shrine-arch').classList.add('complete');
+    document.getElementById('complete-msg').classList.add('show');
+    buildMenu(); // refresh menu card to show ✦
+  }
+}
+
+// ============================================================
+// SCREEN NAVIGATION
+// ============================================================
+function showIntro() {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-intro').classList.add('active');
+  document.getElementById('back-btn').classList.remove('visible');
+}
+
+function showMenu() {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-menu').classList.add('active');
+  document.getElementById('back-btn').classList.remove('visible');
+  buildMenu();
+}
+
+// ============================================================
+// INIT
+// ============================================================
+buildMenu(); // pre-build so it's ready
+</script>
+</body>
+</html>
